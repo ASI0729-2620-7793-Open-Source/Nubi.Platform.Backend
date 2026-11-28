@@ -1,5 +1,6 @@
 package com.acme.nubi.platform.selfregulation.infrastructure.persistence.jpa.entities;
 
+import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.CalmEffectiveness;
 import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.CalmSessionStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -62,4 +63,8 @@ public class CalmSessionPersistenceEntity {
 
     @Column(name = "ended_at")
     private Instant endedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "effectiveness", length = 20)
+    private CalmEffectiveness effectiveness;
 }

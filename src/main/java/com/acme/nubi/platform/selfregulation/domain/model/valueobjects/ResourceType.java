@@ -4,5 +4,6 @@ public enum ResourceType {
     VISUAL,
     AUDITORY,
     GUIDED_BREATHING,
-    DRAWING_CANVAS
+    DRAWING_CANVAS,
+    GROUNDING
 }

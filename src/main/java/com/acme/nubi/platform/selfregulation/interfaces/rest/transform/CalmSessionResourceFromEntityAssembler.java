@@ -27,6 +27,7 @@ public final class CalmSessionResourceFromEntityAssembler {
                 entity.getStartedAt(),
                 entity.getEndedAt(),
                 timer,
-                entity.shouldSuggestHelp());
+                entity.shouldSuggestHelp(),
+                entity.getEffectiveness() == null ? null : entity.getEffectiveness().name());
     }
 }
