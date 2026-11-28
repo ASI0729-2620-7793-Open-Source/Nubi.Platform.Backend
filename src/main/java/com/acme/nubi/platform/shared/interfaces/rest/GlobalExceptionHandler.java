@@ -1,5 +1,6 @@
 package com.acme.nubi.platform.shared.interfaces.rest;
 
+import com.acme.nubi.platform.shared.infrastructure.security.ProfileAccessDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -44,6 +45,14 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public ProblemDetail handleRuleViolation(DomainRuleViolationException exception) {
         return problem(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(ProfileAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ProblemDetail handleForbidden(ProfileAccessDeniedException exception) {
+        var detail = problem(HttpStatus.FORBIDDEN, exception.getMessage());
+        detail.setProperty("code", "profile.access.denied");
+        return detail;
     }
 
     private static ProblemDetail badRequest(String detail) {

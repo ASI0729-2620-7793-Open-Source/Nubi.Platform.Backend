@@ -30,6 +30,16 @@ public class ProfilesContextFacade {
         return profileRepository.findById(profileId).map(NeurodivergentProfile::active).orElse(false);
     }
 
+    /**
+     * Si la cuenta puede ver y cambiar los datos del perfil: es su cuidador principal o una persona
+     * invitada que aceptó. Vacío cuando el perfil no existe (cada recurso responde su propio 404).
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> canAccess(Long profileId, Long accountId) {
+        return profileRepository.findById(profileId)
+                .map(profile -> profile.isActiveCaregiver(accountId));
+    }
+
     /** Sensibilidades del niño; vacío si el perfil no existe o está archivado. */
     @Transactional(readOnly = true)
     public Optional<SensoryData> fetchSensoryProfile(Long profileId) {

@@ -26,6 +26,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class AccessTokenFilter extends OncePerRequestFilter {
 
     static final String ACCOUNT_HEADER = "X-Account-Id";
+    static final String ACCOUNT_ATTRIBUTE = "nubi.accountId";
     private static final String BEARER = "Bearer ";
     private static final Set<String> OPEN_POSTS =
             Set.of("/api/v1/authentication/sign-in", "/api/v1/authentication/sign-up");
@@ -52,7 +53,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
         if (method.equals("POST") && OPEN_POSTS.contains(path)) {
             return true;
         }
-        return method.equals("GET") && OPEN_CATALOGS.stream()
+        // Con profileId el catálogo revela las sensibilidades del niño: exige token
+        return method.equals("GET") && request.getParameter("profileId") == null && OPEN_CATALOGS.stream()
                 .anyMatch(open -> path.equals(open) || path.startsWith(open + "/"));
     }
 
@@ -68,6 +70,7 @@ public class AccessTokenFilter extends OncePerRequestFilter {
             reject(response);
             return;
         }
+        request.setAttribute(ACCOUNT_ATTRIBUTE, account.get());
         chain.doFilter(withAccount(request, String.valueOf(account.get())), response);
     }
 
