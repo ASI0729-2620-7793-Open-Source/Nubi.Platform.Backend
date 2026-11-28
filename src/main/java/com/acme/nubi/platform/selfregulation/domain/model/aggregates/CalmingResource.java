@@ -69,7 +69,7 @@ public class CalmingResource extends AbstractDomainAggregateRoot {
         return switch (type) {
             case AUDITORY -> !snapshot.hasHighAuditorySensitivity();
             case VISUAL -> !snapshot.hasHighVisualSensitivity();
-            case GUIDED_BREATHING, DRAWING_CANVAS -> true;
+            case GUIDED_BREATHING, DRAWING_CANVAS, GROUNDING -> true;
         };
     }
 

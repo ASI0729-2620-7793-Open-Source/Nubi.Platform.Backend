@@ -1,5 +1,6 @@
 package com.acme.nubi.platform.selfregulation.domain.model.aggregates;
 
+import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.CalmEffectiveness;
 import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.CalmSessionStatus;
 import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.CalmTimer;
 import com.acme.nubi.platform.selfregulation.domain.model.valueobjects.ProfileId;
@@ -29,6 +30,9 @@ public class CalmSession extends AbstractDomainAggregateRoot {
     private final Instant startedAt;
     private Instant endedAt;
     private CalmTimer timer;
+
+    /** Valoración registrada al terminar; {@code null} si nadie respondió. */
+    private CalmEffectiveness effectiveness;
 
     /**
      * Abre una sesión nueva. Si la abre el Modo SOS, empieza con el modo de baja estimulación activo.
@@ -137,6 +141,23 @@ public class CalmSession extends AbstractDomainAggregateRoot {
         if (timer != null) {
             this.timer = timer.pause();
         }
+    }
+
+    /** Registra cuánto ayudó la sesión; solo tiene sentido cuando ya terminó. */
+    public void rate(CalmEffectiveness value) {
+        if (isOpen()) {
+            throw new IllegalStateException("Only a finished session can be rated.");
+        }
+        this.effectiveness = Objects.requireNonNull(value, "The effectiveness is required.");
+    }
+
+    /** Recupera el valor guardado al reconstruir la sesión. */
+    public void restoreEffectiveness(CalmEffectiveness value) {
+        this.effectiveness = value;
+    }
+
+    public CalmEffectiveness getEffectiveness() {
+        return effectiveness;
     }
 
     /** Política: si el temporizador terminó y la sesión sigue abierta, se sugiere pedir ayuda. */

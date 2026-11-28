@@ -17,5 +17,6 @@ public record CalmSessionResource(
         Instant startedAt,
         Instant endedAt,
         CalmTimerResource timer,
-        boolean shouldSuggestHelp) {
+        boolean shouldSuggestHelp,
+        String effectiveness) {
 }

@@ -14,7 +14,7 @@ public final class CalmSessionPersistenceMapper {
 
     public static CalmSession toDomain(CalmSessionPersistenceEntity entity) {
         var resource = entity.getResource();
-        return new CalmSession(
+        var session = new CalmSession(
                 entity.getId(),
                 new ProfileId(entity.getProfileId()),
                 resource == null ? null : resource.getId(),
@@ -25,6 +25,8 @@ public final class CalmSessionPersistenceMapper {
                 entity.getStartedAt(),
                 entity.getEndedAt(),
                 toDomainTimer(entity.getTimer()));
+        session.restoreEffectiveness(entity.getEffectiveness());
+        return session;
     }
 
     /**
@@ -43,6 +45,7 @@ public final class CalmSessionPersistenceMapper {
         entity.setTimer(toPersistenceTimer(session.getTimer()));
         entity.setStartedAt(session.getStartedAt());
         entity.setEndedAt(session.getEndedAt());
+        entity.setEffectiveness(session.getEffectiveness());
         return entity;
     }
 

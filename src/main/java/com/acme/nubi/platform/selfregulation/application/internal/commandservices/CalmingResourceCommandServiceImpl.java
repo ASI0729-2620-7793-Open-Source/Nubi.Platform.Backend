@@ -43,7 +43,13 @@ public class CalmingResourceCommandServiceImpl implements CalmingResourceCommand
             new CalmingResource("BALLOON_BREATHING", "Respiración del globo", ResourceType.GUIDED_BREATHING,
                     "stimuli/balloon-breathing.svg", 10, true),
             new CalmingResource("CALM_DRAWING", "Dibujo tranquilo", ResourceType.DRAWING_CANVAS,
-                    "stimuli/calm-drawing.svg", 10, true));
+                    "stimuli/calm-drawing.svg", 10, true),
+            new CalmingResource("SQUARE_BREATHING", "Respiración cuadrada", ResourceType.GUIDED_BREATHING,
+                    "stimuli/square-breathing.svg", 10, true),
+            new CalmingResource("GENTLE_BREATHING", "Respiración suave", ResourceType.GUIDED_BREATHING,
+                    "stimuli/gentle-breathing.svg", 10, true),
+            new CalmingResource("FIVE_SENSES", "Los cinco sentidos", ResourceType.GROUNDING,
+                    "stimuli/five-senses.svg", 10, true));
 
     private final CalmingResourceRepository calmingResourceRepository;
     private final FavoriteResourceRepository favoriteResourceRepository;
