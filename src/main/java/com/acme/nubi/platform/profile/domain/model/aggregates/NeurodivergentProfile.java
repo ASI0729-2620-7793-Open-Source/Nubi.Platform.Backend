@@ -186,8 +186,8 @@ public class NeurodivergentProfile extends AbstractDomainAggregateRoot {
                 sensoryProfile, diagnosis, caregivers, trustedContacts);
     }
 
-    /** Comando "Invitar cuidador" (US-06): nace PENDING con solo el correo. */
-    public NeurodivergentProfile inviteCaregiver(String email, CaregiverRole role) {
+    /** Comando "Invitar cuidador" (US-06): nace PENDING con solo el correo y un token de un solo uso. */
+    public NeurodivergentProfile inviteCaregiver(String email, CaregiverRole role, String plainToken) {
         if (role == CaregiverRole.PRIMARY) {
             throw DomainRuleViolation.conflict(
                     "caregiver.role.primary.reserved",
@@ -205,7 +205,7 @@ public class NeurodivergentProfile extends AbstractDomainAggregateRoot {
                     "Ese correo ya está vinculado al perfil.",
                     "email");
         }
-        ProfileCaregiver invited = ProfileCaregiver.invited(normalized, role, Instant.now());
+        ProfileCaregiver invited = ProfileCaregiver.invited(normalized, role, plainToken, Instant.now());
         List<ProfileCaregiver> next = new ArrayList<>(caregivers);
         next.add(invited);
         return copy(
@@ -214,13 +214,18 @@ public class NeurodivergentProfile extends AbstractDomainAggregateRoot {
     }
 
     /** Comando "Aceptar invitación" (US-06): PENDING -> ACTIVE. */
-    public NeurodivergentProfile acceptCaregiver(Long caregiverId, Long accountId) {
-        return mapCaregiver(caregiverId, caregiver -> caregiver.accept(accountId));
+    public NeurodivergentProfile acceptCaregiver(Long caregiverId, String token, Long accountId, Instant now) {
+        return mapCaregiver(caregiverId, caregiver -> caregiver.accept(accountId, token, now));
     }
 
     /** Comando "Revocar acceso" (US-06): ACTIVE -> REVOKED (nunca el principal). */
     public NeurodivergentProfile revokeCaregiver(Long caregiverId) {
         return mapCaregiver(caregiverId, ProfileCaregiver::revoke);
+    }
+
+    /** Comando "Reenviar invitación": genera nuevo token y fecha de vencimiento. */
+    public NeurodivergentProfile resendCaregiver(Long caregiverId, String plainToken, Instant now) {
+        return mapCaregiver(caregiverId, caregiver -> caregiver.resend(plainToken, now));
     }
 
     /** Comando "Vincular contacto de confianza": publica TrustedContactLinkedEvent. */

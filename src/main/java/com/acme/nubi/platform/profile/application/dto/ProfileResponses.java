@@ -109,7 +109,8 @@ public final class ProfileResponses {
     /** Cuidador asociado al perfil (US-06). */
     /** Invitación pendiente para la cuenta que consulta. */
     public record InvitationResponse(
-            Long profileId, Long caregiverId, String childName, String role, Instant invitedAt) {
+            Long profileId, Long caregiverId, String childName, String role, String status,
+            Instant invitedAt, Instant expiresAt) {
     }
 
     public record CaregiverResponse(

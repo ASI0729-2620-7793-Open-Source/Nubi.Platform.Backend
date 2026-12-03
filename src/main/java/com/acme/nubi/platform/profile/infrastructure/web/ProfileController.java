@@ -13,7 +13,6 @@ import com.acme.nubi.platform.profile.application.errors.BusinessError;
 import com.acme.nubi.platform.profile.application.services.ProfileApplicationService;
 import com.acme.nubi.platform.shared.application.result.Result;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

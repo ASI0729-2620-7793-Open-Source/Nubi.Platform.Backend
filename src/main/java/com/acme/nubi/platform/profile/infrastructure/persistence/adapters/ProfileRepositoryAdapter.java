@@ -76,6 +76,16 @@ public class ProfileRepositoryAdapter implements ProfileRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<NeurodivergentProfile> findByCaregiverTokenHash(String tokenHash) {
+        return jpaRepository
+                .findByCaregiverTokenHash(tokenHash)
+                .stream()
+                .map(ProfileMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<Long> findOwnerAccountId(Long profileId) {
         return findById(profileId)
                 .flatMap(profile -> profile.caregivers().stream()

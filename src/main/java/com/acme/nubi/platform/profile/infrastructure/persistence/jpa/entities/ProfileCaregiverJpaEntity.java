@@ -46,4 +46,16 @@ public class ProfileCaregiverJpaEntity extends AuditableAbstractPersistenceEntit
 
     @Column(name = "accepted_at")
     private Instant acceptedAt;
+
+    /** Hash SHA-256 del token de invitación de un solo uso. */
+    @Column(name = "token_hash")
+    private String tokenHash;
+
+    /** Fecha de vencimiento del token. */
+    @Column(name = "expires_at")
+    private Instant expiresAt;
+
+    /** Fecha en que se usó el token (una sola vez). */
+    @Column(name = "used_at")
+    private Instant usedAt;
 }
