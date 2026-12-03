@@ -74,7 +74,10 @@ public final class ProfileMapper {
                 entity.getRole(),
                 entity.getStatus(),
                 entity.getInvitedAt(),
-                entity.getAcceptedAt());
+                entity.getAcceptedAt(),
+                entity.getTokenHash(),
+                entity.getExpiresAt(),
+                entity.getUsedAt());
     }
 
     public static TrustedContact toDomain(TrustedContactJpaEntity entity) {
@@ -147,6 +150,9 @@ public final class ProfileMapper {
                             row.setStatus(domain.status());
                             row.setInvitedAt(domain.invitedAt());
                             row.setAcceptedAt(domain.acceptedAt());
+                            row.setTokenHash(domain.getTokenHash());
+                            row.setExpiresAt(domain.getExpiresAt());
+                            row.setUsedAt(domain.getUsedAt());
                         });
                 kept.add(domain.id());
             } else {
@@ -158,6 +164,9 @@ public final class ProfileMapper {
                 row.setStatus(domain.status());
                 row.setInvitedAt(domain.invitedAt());
                 row.setAcceptedAt(domain.acceptedAt());
+                row.setTokenHash(domain.getTokenHash());
+                row.setExpiresAt(domain.getExpiresAt());
+                row.setUsedAt(domain.getUsedAt());
                 rows.add(row);
             }
         }

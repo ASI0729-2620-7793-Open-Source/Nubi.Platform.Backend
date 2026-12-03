@@ -2,6 +2,10 @@
 # Perfil "render": base H2 en memoria (datos de demostración, no persistentes).
 # Para datos persistentes, quita SPRING_PROFILES_ACTIVE y define DB_URL, DB_USERNAME y
 # DB_PASSWORD de un MySQL (ver docs/deploy/README.md).
+#
+# IMPORTANTE: los secretos (Brevo, etc.) NUNCA van en este archivo; se rellenan en
+# el panel de Render (Environment > Environment Variables) o en config/application.properties
+# (ignorado por git) para desarrollo local.
 services:
   - type: web
     name: nubi-platform-backend
@@ -15,3 +19,14 @@ services:
         value: render
       - key: NUBI_DEMO_ENABLED
         value: "true"
+      # --- Integraciones (docs/integraciones.md): rellena los secretos en el panel ---
+      - key: NUBI_BREVO_API_KEY
+        value: ""
+      - key: NUBI_BREVO_SENDER_EMAIL
+        value: ""
+      # Origen real del frontend (enlaces de registro de afiliado).
+      - key: NUBI_FRONTEND_BASE_URL
+        value: ""
+      # Vacío = no se generan PDFs. Ej.: https://nubi-gotenberg.onrender.com
+      - key: NUBI_GOTENBERG_URL
+        value: ""
