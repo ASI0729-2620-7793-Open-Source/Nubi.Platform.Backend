@@ -78,6 +78,14 @@ public final class ProfileRequests {
     public record UpdateCaregiverStatusRequest(@NotBlank String status) {
     }
 
+    /** POST /invitations/accept — acepta invitación por token (registro de afiliado). */
+    public record AcceptInvitationRequest(@NotBlank String token) {
+    }
+
+    /** POST /invitations/{id}/resend — reenvía el correo de invitación. */
+    public record ResendInvitationRequest() {
+    }
+
     /** POST /profiles/{id}/trusted-contacts. */
     public record LinkTrustedContactRequest(
             @NotBlank String fullName,

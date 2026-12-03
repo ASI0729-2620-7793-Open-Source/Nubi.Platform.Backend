@@ -182,23 +182,24 @@ class NeurodivergentProfileTest {
     @DisplayName("Invitar a un cuidador lo deja PENDING con solo el correo")
     void inviteCaregiverStartsPending() {
         NeurodivergentProfile invited = newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.THERAPIST);
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.THERAPIST, "token-seguro-123");
 
         assertEquals(2, invited.caregivers().size());
         ProfileCaregiver caregiver = invited.caregivers().get(1);
         assertEquals(InvitationStatus.PENDING, caregiver.status());
         assertEquals("pedro@nubi.app", caregiver.invitedEmail());
         assertNull(caregiver.accountId());
+        assertNotNull(caregiver.getTokenHash());
     }
 
     @Test
     @DisplayName("No se puede invitar dos veces al mismo correo (409)")
     void duplicateCaregiverEmailIsRejected() {
         NeurodivergentProfile profile = newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER);
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER, "token-a");
 
         DomainRuleViolation violation = assertThrows(DomainRuleViolation.class, () ->
-                profile.inviteCaregiver("Pedro@nubi.app", CaregiverRole.THERAPIST));
+                profile.inviteCaregiver("Pedro@nubi.app", CaregiverRole.THERAPIST, "token-b"));
 
         assertEquals(DomainRuleKind.CONFLICT, violation.kind());
         assertEquals("caregiver.email.duplicated", violation.code());
@@ -217,32 +218,29 @@ class NeurodivergentProfileTest {
     }
 
     @Test
-    @DisplayName("Revocar a un cuidador que no está activo también es conflicto (409)")
-    void revokingANonActiveCaregiverIsConflict() {
+    @DisplayName("Revocar una invitación pendiente la deja REVOKED")
+    void revokingPendingCaregiverSucceeds() {
         NeurodivergentProfile profile = withIds(newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER));
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER, "token-a"));
         Long pendingId = profile.caregivers().get(1).id();
 
-        DomainRuleViolation violation = assertThrows(DomainRuleViolation.class, () ->
-                profile.revokeCaregiver(pendingId));
-
-        assertEquals(DomainRuleKind.CONFLICT, violation.kind());
-        assertEquals("caregiver.notActive", violation.code());
+        NeurodivergentProfile revoked = profile.revokeCaregiver(pendingId);
+        assertEquals(InvitationStatus.REVOKED, revoked.caregivers().get(1).status());
     }
 
     @Test
     @DisplayName("Solo una invitación PENDING puede aceptarse (409 en otro estado)")
     void onlyPendingInvitationCanBeAccepted() {
         NeurodivergentProfile profile = withIds(newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER));
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER, "token-a"));
         Long caregiverId = profile.caregivers().get(1).id();
 
-        NeurodivergentProfile accepted = profile.acceptCaregiver(caregiverId, 555L);
+        NeurodivergentProfile accepted = profile.acceptCaregiver(caregiverId, null, 555L, NOW);
         assertEquals(InvitationStatus.ACTIVE, accepted.caregivers().get(1).status());
         assertEquals(Long.valueOf(555L), accepted.caregivers().get(1).accountId());
 
         DomainRuleViolation violation = assertThrows(DomainRuleViolation.class, () ->
-                accepted.acceptCaregiver(caregiverId, 777L));
+                accepted.acceptCaregiver(caregiverId, null, 777L, NOW));
         assertEquals(DomainRuleKind.CONFLICT, violation.kind());
         assertEquals("caregiver.invitation.notPending", violation.code());
     }
@@ -251,12 +249,12 @@ class NeurodivergentProfileTest {
     @DisplayName("Revocar un cuidador invitado deja de contar para el cupo del plan")
     void revokedCaregiverStopsCountingForPlanLimit() {
         NeurodivergentProfile profile = withIds(newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER)
-                .inviteCaregiver("maria@nubi.app", CaregiverRole.THERAPIST));
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER, "token-a")
+                .inviteCaregiver("maria@nubi.app", CaregiverRole.THERAPIST, "token-b"));
         assertEquals(3, profile.caregiversInUse());
 
         NeurodivergentProfile accepted =
-                profile.acceptCaregiver(profile.caregivers().get(1).id(), 555L);
+                profile.acceptCaregiver(profile.caregivers().get(1).id(), null, 555L, NOW);
         NeurodivergentProfile revoked =
                 accepted.revokeCaregiver(accepted.caregivers().get(1).id());
 
@@ -270,10 +268,10 @@ class NeurodivergentProfileTest {
     @DisplayName("Un cuidador invitado activo puede ver el perfil; uno revocado no")
     void onlyActiveCaregiversCanAccessTheProfile() {
         NeurodivergentProfile profile = withIds(newProfile()
-                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER));
+                .inviteCaregiver("pedro@nubi.app", CaregiverRole.CAREGIVER, "token-a"));
         Long caregiverId = profile.caregivers().get(1).id();
 
-        NeurodivergentProfile accepted = profile.acceptCaregiver(caregiverId, 555L);
+        NeurodivergentProfile accepted = profile.acceptCaregiver(caregiverId, null, 555L, NOW);
         assertTrue(accepted.isActiveCaregiver(555L));
         assertFalse(accepted.isPrimaryCaregiver(555L));
         assertFalse(accepted.isActiveCaregiver(100L) && accepted.isPrimaryCaregiver(555L));
@@ -289,7 +287,7 @@ class NeurodivergentProfileTest {
         NeurodivergentProfile profile = newProfile();
 
         DomainRuleViolation violation = assertThrows(DomainRuleViolation.class, () ->
-                profile.inviteCaregiver("otro@nubi.app", CaregiverRole.PRIMARY));
+                profile.inviteCaregiver("otro@nubi.app", CaregiverRole.PRIMARY, "token-c"));
 
         assertEquals(DomainRuleKind.CONFLICT, violation.kind());
         assertEquals("caregiver.role.primary.reserved", violation.code());

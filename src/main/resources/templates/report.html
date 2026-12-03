@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<title th:text="'Reporte de progreso · ' + ${report.childName}">Reporte de progreso</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1f2937;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  header {
+    border-bottom: 3px solid #2f9e8f;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #2f9e8f;
+    margin: 0;
+  }
+  h1 { font-size: 17px; margin: 4px 0 2px; }
+  .meta { color: #6b7280; font-size: 11px; margin: 0; }
+  .kpis {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    flex: 1;
+    background: #f3f7f6;
+    border: 1px solid #dfe9e7;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi span { display: block; color: #6b7280; font-size: 10px; text-transform: uppercase; }
+  .kpi strong { font-size: 20px; color: #157a6e; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  figure {
+    margin: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+    page-break-inside: avoid;
+  }
+  figcaption {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: #111827;
+  }
+  .hint { color: #9ca3af; font-size: 10px; font-weight: 400; display: block; }
+  .chart { position: relative; height: 190px; }
+  footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+    color: #9ca3af;
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="brand">NUBI</p>
+  <h1 th:text="'Reporte de progreso · ' + ${report.childName}">Reporte de progreso</h1>
+  <p class="meta"
+     th:text="'Periodo: ' + ${report.fromDay} + ' a ' + ${report.toDay}
+              + ' · ' + ${report.windowDays} + ' dias · Generado el ' + ${report.generatedAt}">
+    Periodo
+  </p>
+</header>
+
+<section class="kpis">
+  <div class="kpi">
+    <span>Registros de ánimo</span>
+    <strong th:text="${report.moodTotal}">0</strong>
+  </div>
+  <div class="kpi">
+    <span>Sesiones SOS</span>
+    <strong th:text="${report.sosTotal}">0</strong>
+  </div>
+  <div class="kpi">
+    <span>Sesiones de calma</span>
+    <strong th:text="${report.calmTotal}">0</strong>
+  </div>
+  <div class="kpi">
+    <span>Registros de episodios</span>
+    <strong th:text="${report.recordsTotal}">0</strong>
+  </div>
+</section>
+
+<section class="grid">
+  <figure>
+    <figcaption>Estado de ánimo
+      <span class="hint">Distribución de los check-ins en el periodo</span>
+    </figcaption>
+    <div class="chart"><canvas id="chart-emotions"></canvas></div>
+  </figure>
+
+  <figure>
+    <figcaption>Experiencias sensoriales
+      <span class="hint">Detonantes declarados en las sesiones SOS</span>
+    </figcaption>
+    <div class="chart"><canvas id="chart-sensory"></canvas></div>
+  </figure>
+
+  <figure>
+    <figcaption>Frecuencia de actividades
+      <span class="hint">Pictogramas más usados del tablero de comunicación</span>
+    </figcaption>
+    <div class="chart"><canvas id="chart-activities"></canvas></div>
+  </figure>
+
+  <figure>
+    <figcaption>Evolución de registros
+      <span class="hint">Registros de episodios por día en el periodo</span>
+    </figcaption>
+    <div class="chart"><canvas id="chart-evolution"></canvas></div>
+  </figure>
+</section>
+
+<footer>
+  <span>NUBI · Reporte generado automáticamente</span>
+  <span th:text="'Perfil #' + ${report.profileId}">Perfil</span>
+</footer>
+
+<!-- Chart.js va embebido: Gotenberg no necesita salir a Internet para pintar. -->
+<script th:utext="${chartJs}"></script>
+
+<script th:inline="javascript">
+  const emotions      = /*[[${report.emotions}]]*/ {};
+  const sensory       = /*[[${report.sensory}]]*/ {};
+  const activities    = /*[[${report.activities}]]*/ {};
+  const evolution     = /*[[${report.evolution}]]*/ {};
+  const emotionColors = /*[[${emotionColors}]]*/ {};
+  const activityColor = /*[[${activityColor}]]*/ '#7c6cf0';
+  const lineColor     = /*[[${lineColor}]]*/ '#2f9e8f';
+
+  const base = {
+    animation: false,
+    responsive: true,
+    maintainAspectRatio: false,
+    devicePixelRatio: 2
+  };
+
+  function barOptions(indexAxis) {
+    return Object.assign({}, base, {
+      indexAxis: indexAxis,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 10 } } }
+      }
+    });
+  }
+
+  // 1. Estado de ánimo (torta).
+  new Chart(document.getElementById('chart-emotions'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(emotions),
+      datasets: [{
+        data: Object.values(emotions),
+        backgroundColor: Object.keys(emotions).map(function (k) {
+          return emotionColors[k] || '#cbd5e1';
+        }),
+        borderColor: '#ffffff',
+        borderWidth: 2
+      }]
+    },
+    options: Object.assign({}, base, {
+      cutout: '55%',
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 10 }, boxWidth: 12 } }
+      }
+    })
+  });
+
+  // 2. Experiencias sensoriales (barras horizontales).
+  new Chart(document.getElementById('chart-sensory'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(sensory),
+      datasets: [{
+        data: Object.values(sensory),
+        backgroundColor: '#f2c14e',
+        borderRadius: 4
+      }]
+    },
+    options: barOptions('y')
+  });
+
+  // 3. Frecuencia de actividades (barras verticales).
+  new Chart(document.getElementById('chart-activities'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(activities),
+      datasets: [{
+        data: Object.values(activities),
+        backgroundColor: activityColor,
+        borderRadius: 4
+      }]
+    },
+    options: barOptions('x')
+  });
+
+  // 4. Evolución de registros (línea con área).
+  new Chart(document.getElementById('chart-evolution'), {
+    type: 'line',
+    data: {
+      labels: Object.keys(evolution),
+      datasets: [{
+        data: Object.values(evolution),
+        borderColor: lineColor,
+        backgroundColor: 'rgba(47,158,143,0.15)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2,
+        borderWidth: 2
+      }]
+    },
+    options: Object.assign({}, base, {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0, autoSkip: true } },
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 10 } } }
+      }
+    })
+  });
+</script>
+
+</body>
+</html>

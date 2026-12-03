@@ -24,6 +24,9 @@ public interface ProfileRepository {
     /** Perfiles activos con una invitación pendiente para ese correo. */
     List<NeurodivergentProfile> findByPendingInvitationEmail(String email);
 
+    /** Perfiles que contienen una invitación con ese hash de token. */
+    List<NeurodivergentProfile> findByCaregiverTokenHash(String tokenHash);
+
     /** Cuenta que posee el perfil, leída del cuidador principal. */
     Optional<Long> findOwnerAccountId(Long profileId);
 

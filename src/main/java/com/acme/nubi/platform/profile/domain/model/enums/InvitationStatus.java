@@ -7,5 +7,7 @@ public enum InvitationStatus {
     /** Aceptada: ya tiene accountId y fecha de aceptación. */
     ACTIVE,
     /** Acceso retirado por el cuidador principal. */
-    REVOKED
+    REVOKED,
+    /** Invitación vencida por expiración del token sin haber sido aceptada. */
+    EXPIRED
 }

@@ -49,6 +49,16 @@ public interface ProfileJpaRepository extends JpaRepository<ProfileJpaEntity, Lo
              where p.active = true
                and exists (select 1 from ProfileCaregiverJpaEntity c
                             where c.profile = p
+                              and c.tokenHash = :tokenHash)
+            """)
+    List<ProfileJpaEntity> findByCaregiverTokenHash(
+            @Param("tokenHash") String tokenHash);
+
+    @Query("""
+            select p from ProfileJpaEntity p
+             where p.active = true
+               and exists (select 1 from ProfileCaregiverJpaEntity c
+                            where c.profile = p
                               and lower(c.invitedEmail) = lower(:email)
                               and c.status = :status)
             """)
